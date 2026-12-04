@@ -82,7 +82,7 @@ Botões e selos em pílula; campos 8px; painéis e modais 16px; círculo só em 
 
 ## Components
 
-- `BrandTag` (`src/components/brand-logo.tsx`): etiqueta pendurada por um fio, balança uma vez ao abrir (desligado com `prefers-reduced-motion`). Só no login.
+- `BrandTag` (`src/components/brand-logo.tsx`): etiqueta pendurada por um fio, balança uma vez ao abrir e de novo a cada toque, para o lado oposto ao toque (desligado com `prefers-reduced-motion`). Só no login, que corta o transbordamento (`overflow-clip`) para o giro não mexer na rolagem.
 - Botão principal: pílula `bg-acao`, hover `bg-acao-forte`, foco `outline-2 outline-offset-2 outline-acao`, rótulo com verbo; carregando = spinner + texto terminando em "…".
 - Campo: label visível acima, borda `linha-campo`, foco `border-acao + ring-1 ring-acao`, erro abaixo do campo em `erro-texto` ligado por `aria-describedby`, foco no primeiro campo com erro.
 - Erro geral de formulário: bloco `bg-erro-fundo text-erro-texto` com `role="alert"`.

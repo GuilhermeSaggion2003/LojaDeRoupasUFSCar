@@ -9,7 +9,9 @@ export default function LoginPage() {
 
   return (
     // O login é sempre claro, como o resto do guia (DESIGN.md), mesmo com o app em modo escuro.
-    <main className="min-h-dvh bg-white text-tinta [color-scheme:light]">
+    // overflow-clip: inclinada, a etiqueta passa alguns pixels da borda; sem o corte,
+    // a barra de rolagem aparece e some durante o balanço e a página treme.
+    <main className="min-h-dvh overflow-clip bg-white text-tinta [color-scheme:light]">
       <div className="mx-auto grid min-h-dvh w-full max-w-5xl grid-cols-1 content-start gap-8 px-6 pb-12 md:grid-cols-[14rem_minmax(0,24rem)] md:content-normal md:justify-center md:gap-24 md:px-10 md:pb-0">
         <BrandTag className="ml-2 md:ml-0" />
 

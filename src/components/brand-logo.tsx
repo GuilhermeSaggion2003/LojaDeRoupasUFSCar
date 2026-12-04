@@ -1,16 +1,50 @@
+import { useRef, type PointerEvent } from 'react'
 import { Shirt } from 'lucide-react'
 import { cn } from '../lib/utils'
 
 /**
+ * Balanço de pêndulo que vai perdendo força. `angulo` é o primeiro desvio;
+ * o sinal define para que lado a etiqueta vai.
+ */
+function balanco(angulo: number): Keyframe[] {
+  return [
+    { transform: 'rotate(0deg)' },
+    { transform: `rotate(${angulo}deg)`, offset: 0.18 },
+    { transform: `rotate(${-angulo * 0.55}deg)`, offset: 0.42 },
+    { transform: `rotate(${angulo * 0.25}deg)`, offset: 0.66 },
+    { transform: `rotate(${-angulo * 0.08}deg)`, offset: 0.85 },
+    { transform: 'rotate(0deg)' },
+  ]
+}
+
+/**
  * Marca da loja como etiqueta de roupa pendurada por um fio (ver DESIGN.md).
- * O fio desce do topo da tela até o furo da etiqueta; o balanço acontece uma
- * única vez ao abrir a página e é desligado com prefers-reduced-motion.
+ * O fio desce do topo da tela até o furo da etiqueta. A etiqueta balança uma
+ * vez ao abrir a página e de novo quando é tocada, para o lado oposto ao toque.
+ * Com prefers-reduced-motion, fica parada.
  */
 export function BrandTag({ className }: { className?: string }) {
+  const tagRef = useRef<HTMLDivElement>(null)
+
+  function empurrar(event: PointerEvent<HTMLDivElement>) {
+    const tag = tagRef.current
+    if (!tag || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // Tocar à esquerda do fio empurra a ponta para a direita, e vice-versa.
+    const { left, width } = tag.getBoundingClientRect()
+    const lado = event.clientX < left + width / 2 ? -1 : 1
+
+    tag.getAnimations().forEach((animacao) => animacao.cancel())
+    tag.animate(balanco(lado * 9), { duration: 1500, easing: 'ease-out' })
+  }
+
   return (
     <div
+      ref={tagRef}
+      onPointerDown={empurrar}
       className={cn(
-        'relative flex w-32 origin-top flex-col items-center motion-safe:animate-balanco md:w-56',
+        // will-change + backface: a etiqueta gira numa camada própria, sem redesenhar a página.
+        'relative flex w-32 origin-top cursor-grab touch-manipulation flex-col items-center select-none [backface-visibility:hidden] will-change-transform active:cursor-grabbing motion-safe:animate-balanco md:w-56',
         className,
       )}
     >
