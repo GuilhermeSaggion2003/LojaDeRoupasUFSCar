@@ -16,3 +16,9 @@ export function navItemsFor(perfil: string | null | undefined): NavItem[] {
 }
 
 export const LOGOUT_ITEM: NavItem = { label: 'Sair', icon: LogOut }
+/** Rótulo de exibição do perfil (o valor gravado no Firestore não tem acento). */
+export function perfilLabel(perfil: string | null | undefined): string {
+  if (perfil === 'gerente') return 'Gerente'
+  if (perfil === 'funcionario') return 'Funcionário'
+  return perfil ?? ''
+}

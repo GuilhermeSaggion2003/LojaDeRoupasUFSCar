@@ -23,7 +23,6 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  Timestamp,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { FirebaseError } from 'firebase/app'
@@ -31,6 +30,7 @@ import { db } from '../firebase'
 import {
   buildMovementId,
   calculateNewBalance,
+  movementFromDoc,
   validateMovement,
   type MovementType,
   type StockMovement,
@@ -77,19 +77,12 @@ export function subscribeMovements(
   return onSnapshot(
     q,
     (snapshot) => {
-      const movements: StockMovement[] = snapshot.docs.map((d) => {
-        const data = d.data()
-        return {
-          id: d.id,
-          produtoId: data.produtoId as string,
-          tipo: data.tipo as MovementType,
-          quantidade: data.quantidade as number,
-          // Firestore retorna Timestamp; convertemos para Date.
-          data: data.data instanceof Timestamp ? data.data.toDate() : new Date(),
-          usuarioId: data.usuarioId as string,
-          // Vínculo com a transação do PDV (usado no relatório de movimentação, A8)
-          ...(typeof data.vendaId === 'string' ? { vendaId: data.vendaId } : {}),
-        }
+      // Documentos fora do formato (ex.: legados do console) são ignorados
+      // em vez de quebrar a renderização do histórico.
+      const movements: StockMovement[] = snapshot.docs.flatMap((d) => {
+        const movement = movementFromDoc(d.id, d.data())
+        if (!movement) console.warn(`Movimentação ${d.id} ignorada: documento fora do formato esperado.`)
+        return movement ? [movement] : []
       })
       onData(movements)
     },

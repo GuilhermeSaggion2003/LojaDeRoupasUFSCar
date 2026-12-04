@@ -331,6 +331,66 @@ export function barcodeFor(product: Product): string {
 }
 
 // ---------------------------------------------------------------------------
+// Mapeamento do documento da coleção `vendas`
+// ---------------------------------------------------------------------------
+
+function isSaleItem(value: unknown): value is SaleItem {
+  if (!value || typeof value !== 'object') return false
+  const item = value as Record<string, unknown>
+  const cor = item.cor as { nome?: unknown; hex?: unknown } | null | undefined
+  return (
+    typeof item.produtoId === 'string' &&
+    typeof item.nome === 'string' &&
+    typeof item.tamanho === 'string' &&
+    typeof cor?.nome === 'string' &&
+    typeof cor?.hex === 'string' &&
+    typeof item.quantidade === 'number' &&
+    typeof item.precoUnitario === 'number'
+  )
+}
+
+function isSaleItemList(value: unknown): value is SaleItem[] {
+  return Array.isArray(value) && value.length > 0 && value.every(isSaleItem)
+}
+
+/**
+ * Converte um documento da coleção `vendas` em Sale, ou retorna `null` se
+ * ele estiver fora do formato esperado (ex.: documentos legados criados à
+ * mão no console). Mesmo padrão de `productFromDoc`/`movementFromDoc`:
+ * um documento inválido é ignorado em vez de quebrar o histórico e os
+ * relatórios ao ser renderizado.
+ */
+export function saleFromDoc(id: string, data: Record<string, unknown>): Sale | null {
+  const { itens, itensDevolvidos, subtotal, desconto, total, tipo, usuarioId, operadorNome } = data
+  if (
+    !isSaleItemList(itens) ||
+    (itensDevolvidos !== undefined && !isSaleItemList(itensDevolvidos)) ||
+    typeof subtotal !== 'number' ||
+    typeof desconto !== 'number' ||
+    typeof total !== 'number' ||
+    !TRANSACTION_TYPES.some((t) => t.value === tipo) ||
+    typeof usuarioId !== 'string'
+  ) {
+    return null
+  }
+
+  const ts = data.data as { toDate?: unknown } | null | undefined
+  return {
+    id,
+    itens,
+    ...(itensDevolvidos !== undefined ? { itensDevolvidos } : {}),
+    subtotal,
+    desconto,
+    total,
+    tipo: tipo as TransactionType,
+    // Enquanto o serverTimestamp está pendente ele chega nulo: usamos a hora atual.
+    data: ts && typeof ts.toDate === 'function' ? (ts.toDate as () => Date)() : new Date(),
+    usuarioId,
+    ...(typeof operadorNome === 'string' ? { operadorNome } : {}),
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Formatação de Comprovante de Venda (Subtarefa 3)
 // ---------------------------------------------------------------------------
 

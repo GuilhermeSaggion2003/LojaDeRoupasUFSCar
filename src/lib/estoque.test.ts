@@ -10,6 +10,7 @@ import {
   formatMovementDate,
   listAlerts,
   movementFromDelta,
+  movementFromDoc,
   validateMovement,
   type StockMovement,
 } from './estoque'
@@ -405,5 +406,61 @@ describe('describeEstoqueError', () => {
     expect(describeEstoqueError(null)).toBe(
       'Não foi possível registrar a movimentação. Tente novamente.',
     )
+  })
+})
+
+// ---------------------------------------------------------------------------
+// movementFromDoc — mapeamento defensivo do documento da coleção `estoque`
+// ---------------------------------------------------------------------------
+
+describe('movementFromDoc', () => {
+  const quando = new Date('2026-10-20T14:30:00Z')
+  const docValido = () => ({
+    produtoId: 'prod-1',
+    tipo: 'entrada',
+    quantidade: 5,
+    data: { toDate: () => quando },
+    usuarioId: 'user-123',
+  })
+
+  it('mapeia um documento válido', () => {
+    expect(movementFromDoc('mov-1', docValido())).toEqual({
+      id: 'mov-1',
+      produtoId: 'prod-1',
+      tipo: 'entrada',
+      quantidade: 5,
+      data: quando,
+      usuarioId: 'user-123',
+    })
+  })
+
+  it('preserva o vendaId quando a movimentação veio do PDV', () => {
+    expect(movementFromDoc('mov-1', { ...docValido(), vendaId: 'venda-9' })?.vendaId).toBe('venda-9')
+  })
+
+  it('usa a data atual enquanto o serverTimestamp ainda está pendente (data nula)', () => {
+    const mov = movementFromDoc('mov-1', { ...docValido(), data: null })
+    expect(mov?.data).toBeInstanceOf(Date)
+  })
+
+  it('descarta o documento legado do esquema antigo (id_produto, tipo booleano, sem usuarioId)', () => {
+    expect(
+      movementFromDoc('TPyYGob9hd0yykSMio19', {
+        id_produto: 0,
+        tipo: false,
+        quantidade: 0,
+        data: { toDate: () => quando },
+      }),
+    ).toBeNull()
+  })
+
+  it.each([
+    ['sem usuarioId', { usuarioId: undefined }],
+    ['sem produtoId', { produtoId: undefined }],
+    ['com tipo inválido', { tipo: 'ajuste' }],
+    ['com quantidade não numérica', { quantidade: '5' }],
+    ['com quantidade zero', { quantidade: 0 }],
+  ])('descarta documento %s', (_caso, overrides) => {
+    expect(movementFromDoc('mov-1', { ...docValido(), ...overrides })).toBeNull()
   })
 })

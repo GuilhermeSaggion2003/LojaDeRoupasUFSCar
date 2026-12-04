@@ -3,7 +3,7 @@ import { signOut } from 'firebase/auth'
 import { auth } from '../../firebase' // Confirme se o caminho para o firebase.ts está correto
 import { cn } from '../../lib/utils'
 import { BrandMark } from './brand-mark'
-import { LOGOUT_ITEM, navItemsFor } from './nav-items'
+import { LOGOUT_ITEM, navItemsFor, perfilLabel } from './nav-items'
 
 interface MobileHeaderProps {
   nome?: string;
@@ -17,7 +17,7 @@ export function MobileHeader({ nome, perfil }: MobileHeaderProps) {
       <BrandMark />
       <span
         className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground"
-        aria-label={`${nome || 'Usuário'}, ${perfil || 'Perfil'}`}
+        aria-label={`${nome || 'Usuário'}, ${perfilLabel(perfil) || 'Perfil'}`}
       >
         {inicial}
       </span>

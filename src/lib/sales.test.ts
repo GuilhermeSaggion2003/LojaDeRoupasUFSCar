@@ -12,6 +12,7 @@ import {
   formatCents,
   formatReceiptDate,
   parseDiscountInput,
+  saleFromDoc,
   validateSale,
   validateStockAvailability,
   type CartItem,
@@ -703,3 +704,59 @@ describe('calculateSalesMetrics', () => {
 
 
 
+
+// ---------------------------------------------------------------------------
+// saleFromDoc — mapeamento defensivo do documento da coleção `vendas`
+// ---------------------------------------------------------------------------
+
+describe('saleFromDoc', () => {
+  const quando = new Date('2026-10-20T14:30:00Z')
+  const docValido = () => ({
+    itens: [sampleItem()],
+    subtotal: 11980,
+    desconto: 0,
+    total: 11980,
+    tipo: 'venda',
+    data: { toDate: () => quando },
+    usuarioId: 'user-1',
+    operadorNome: 'Ana',
+  })
+
+  it('mapeia um documento válido', () => {
+    expect(saleFromDoc('v1', docValido())).toEqual({
+      id: 'v1',
+      itens: [sampleItem()],
+      subtotal: 11980,
+      desconto: 0,
+      total: 11980,
+      tipo: 'venda',
+      data: quando,
+      usuarioId: 'user-1',
+      operadorNome: 'Ana',
+    })
+  })
+
+  it('mantém os itens devolvidos de uma troca', () => {
+    const sale = saleFromDoc('v1', {
+      ...docValido(),
+      tipo: 'troca',
+      itensDevolvidos: [sampleItem({ quantidade: 1 })],
+    })
+    expect(sale?.itensDevolvidos).toHaveLength(1)
+  })
+
+  it('descarta o documento legado do esquema antigo (valor_total, itens como texto)', () => {
+    expect(saleFromDoc('90NUxSCMhzt79JL6QG1n', { valor_total: 0, itens: [''], tipo: '' })).toBeNull()
+  })
+
+  it.each([
+    ['com item malformado', { itens: [{ produtoId: 'p1' }] }],
+    ['sem itens', { itens: [] }],
+    ['com tipo inválido', { tipo: 'brinde' }],
+    ['sem total', { total: undefined }],
+    ['sem usuarioId', { usuarioId: undefined }],
+    ['com itensDevolvidos malformados', { itensDevolvidos: [''] }],
+  ])('descarta documento %s', (_caso, overrides) => {
+    expect(saleFromDoc('v1', { ...docValido(), ...overrides })).toBeNull()
+  })
+})

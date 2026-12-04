@@ -8,6 +8,7 @@ import {
   type StockMovement,
 } from '../../lib/estoque'
 import { describeEstoqueError, subscribeMovements } from '../../lib/estoque-db'
+import { perfilLabel } from '../app-shell/nav-items'
 import type { Category, Product } from '../../lib/products'
 import { MovementForm } from './movement-form'
 import { MovementHistory } from './movement-history'
@@ -80,8 +81,8 @@ export function StockView() {
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground shadow-xs">
             Perfil:
-            <span className="capitalize font-bold text-primary">
-              {perfil || (isGerente ? 'gerente' : 'funcionário')}
+            <span className="font-bold text-primary">
+              {perfilLabel(perfil || (isGerente ? 'gerente' : 'funcionario'))}
             </span>
           </span>
         </div>

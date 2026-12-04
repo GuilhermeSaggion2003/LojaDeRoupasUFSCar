@@ -161,6 +161,45 @@ export function movementFromDelta(
 }
 
 // ---------------------------------------------------------------------------
+// Mapeamento do documento da coleção `estoque`
+// ---------------------------------------------------------------------------
+
+/**
+ * Converte um documento da coleção `estoque` em StockMovement, ou retorna
+ * `null` se ele estiver fora do formato esperado (ex.: documentos legados
+ * criados à mão no console com outro esquema). Mesmo padrão de
+ * `productFromDoc`: um documento inválido é ignorado em vez de derrubar a
+ * tela inteira ao ser renderizado.
+ *
+ * `data` aceita qualquer objeto com `toDate()` (Timestamp do Firestore);
+ * enquanto o serverTimestamp está pendente ele chega nulo e usamos a hora atual.
+ */
+export function movementFromDoc(id: string, data: Record<string, unknown>): StockMovement | null {
+  const { produtoId, tipo, quantidade, usuarioId, vendaId } = data
+  if (
+    typeof produtoId !== 'string' || produtoId === '' ||
+    (tipo !== 'entrada' && tipo !== 'saida') ||
+    typeof quantidade !== 'number' || !Number.isInteger(quantidade) || quantidade <= 0 ||
+    typeof usuarioId !== 'string'
+  ) {
+    return null
+  }
+
+  const ts = data.data as { toDate?: unknown } | null | undefined
+  const date = ts && typeof ts.toDate === 'function' ? (ts.toDate as () => Date)() : new Date()
+
+  return {
+    id,
+    produtoId,
+    tipo,
+    quantidade,
+    data: date,
+    usuarioId,
+    ...(typeof vendaId === 'string' ? { vendaId } : {}),
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Classificação de nível de estoque
 // ---------------------------------------------------------------------------
 

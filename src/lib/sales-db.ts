@@ -23,7 +23,6 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  Timestamp,
   type DocumentReference,
   type Unsubscribe,
 } from 'firebase/firestore'
@@ -33,10 +32,9 @@ import { buildMovementId, movementFromDelta } from './estoque'
 import { MovementValidationError, productVersionMillis } from './estoque-db'
 import {
   calculateSaleStockDeltas,
+  saleFromDoc,
   validateStockAvailability,
   type Sale,
-  type SaleItem,
-  type TransactionType,
 } from './sales'
 
 /**
@@ -191,20 +189,12 @@ export function subscribeSales(
   return onSnapshot(
     q,
     (snapshot) => {
-      const sales: Sale[] = snapshot.docs.map((d) => {
-        const data = d.data()
-        return {
-          id: d.id,
-          itens: (data.itens || []) as SaleItem[],
-          itensDevolvidos: data.itensDevolvidos as SaleItem[] | undefined,
-          subtotal: data.subtotal as number,
-          desconto: data.desconto as number,
-          total: data.total as number,
-          tipo: data.tipo as TransactionType,
-          data: data.data instanceof Timestamp ? data.data.toDate() : new Date(),
-          usuarioId: data.usuarioId as string,
-          operadorNome: data.operadorNome as string | undefined,
-        }
+      // Documentos fora do formato (ex.: legados do console) são ignorados
+      // em vez de quebrar o histórico e os relatórios.
+      const sales: Sale[] = snapshot.docs.flatMap((d) => {
+        const sale = saleFromDoc(d.id, d.data())
+        if (!sale) console.warn(`Venda ${d.id} ignorada: documento fora do formato esperado.`)
+        return sale ? [sale] : []
       })
       onData(sales)
     },

@@ -3,7 +3,7 @@ import { signOut } from 'firebase/auth'
 import { auth } from '../../firebase' // Confirme se o caminho para o firebase.ts está correto
 import { cn } from '../../lib/utils'
 import { BrandMark } from './brand-mark'
-import { LOGOUT_ITEM, navItemsFor } from './nav-items'
+import { LOGOUT_ITEM, navItemsFor, perfilLabel } from './nav-items'
 
 interface AppSidebarProps {
   perfil: string | null;
@@ -69,7 +69,7 @@ export function AppSidebar({ perfil, nome }: AppSidebarProps) {
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">{nome}</p>
             <p className="text-xs text-muted-foreground capitalize">
-              {perfil || 'Carregando...'}
+              {perfilLabel(perfil) || 'Carregando...'}
             </p>
           </div>
         </div>
