@@ -87,10 +87,10 @@ export async function seedSampleProducts() {
 export function describeFirestoreError(error: unknown) {
   if (error instanceof FirebaseError) {
     if (error.code === 'permission-denied')
-      return 'Você não tem permissão para esta operação.'
+      return 'Seu perfil não tem acesso a esta ação.'
     if (error.code === 'unavailable')
-      return 'Sem conexão com o servidor. Verifique sua internet e tente novamente.'
+      return 'Sem conexão. Verifique a internet e tente de novo.'
     if (error.code === 'not-found') return 'Este produto não existe mais.'
   }
-  return 'Não foi possível concluir a operação. Tente novamente.'
+  return 'Não foi possível concluir. Tente de novo.'
 }

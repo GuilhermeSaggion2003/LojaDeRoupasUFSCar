@@ -75,7 +75,7 @@ export function ProductSearch({ products, onAdd }: Props) {
           autoFocus
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="Digite o nome do produto..."
+          placeholder="Buscar por nome, cor ou tamanho…"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)

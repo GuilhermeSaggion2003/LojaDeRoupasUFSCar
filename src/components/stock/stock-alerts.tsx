@@ -53,7 +53,7 @@ export function StockAlerts({ products, isGerente, onSelectProductForRestock }: 
             <Boxes className="size-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Total em Estoque</p>
+            <p className="text-xs font-medium text-muted-foreground">Total em estoque</p>
             <p className="text-xl font-bold tracking-tight text-foreground">{totalStock} <span className="text-xs font-normal text-muted-foreground">peças</span></p>
           </div>
         </div>
@@ -63,7 +63,7 @@ export function StockAlerts({ products, isGerente, onSelectProductForRestock }: 
             <AlertTriangle className="size-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Estoque Baixo (≤ {LOW_STOCK_THRESHOLD} un.)</p>
+            <p className="text-xs font-medium text-muted-foreground">Estoque baixo (≤ {LOW_STOCK_THRESHOLD} un.)</p>
             <p className="text-xl font-bold tracking-tight text-foreground">
               {baixosCount}{' '}
               <span className="text-xs font-normal text-muted-foreground">
@@ -97,7 +97,7 @@ export function StockAlerts({ products, isGerente, onSelectProductForRestock }: 
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 id="stock-alerts-title" className="text-base font-semibold text-foreground">
-              Painel de Alertas de Reposição
+              Alertas de reposição
             </h2>
             {alerts.length > 0 && (
               <span className="inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-400">
@@ -105,7 +105,7 @@ export function StockAlerts({ products, isGerente, onSelectProductForRestock }: 
               </span>
             )}
           </div>
-          <span className="text-xs text-muted-foreground">Limite padrão: ≤ {LOW_STOCK_THRESHOLD} un.</span>
+          <span className="text-xs text-muted-foreground">Baixo: até {LOW_STOCK_THRESHOLD} un.</span>
         </div>
 
         {alerts.length === 0 ? (

@@ -57,7 +57,7 @@ export function productVersionMillis(data: Record<string, unknown>): number {
     // toMillis() inteiro, então truncamos os nanossegundos aqui também.
     return ts.seconds * 1000 + Math.floor(ts.nanoseconds / 1_000_000)
   }
-  throw new MovementValidationError('Produto sem data de atualização válida. Recarregue a página e tente novamente.')
+  throw new MovementValidationError('Os dados deste produto estão desatualizados. Recarregue a página e tente de novo.')
 }
 
 // ---------------------------------------------------------------------------
@@ -160,14 +160,14 @@ export function describeEstoqueError(error: unknown): string {
   if (error instanceof FirebaseError) {
     switch (error.code) {
       case 'permission-denied':
-        return 'Você não tem permissão para registrar movimentações.'
+        return 'Seu perfil não tem acesso a esta ação.'
       case 'unavailable':
-        return 'Sem conexão com o servidor. Verifique sua internet e tente novamente.'
+        return 'Sem conexão. Verifique a internet e tente de novo.'
       case 'not-found':
         return 'Produto não encontrado. Pode ter sido excluído.'
       case 'aborted':
-        return 'A operação foi cancelada por conflito. Tente novamente.'
+        return 'Os dados mudaram enquanto você salvava. Tente de novo.'
     }
   }
-  return 'Não foi possível registrar a movimentação. Tente novamente.'
+  return 'Não foi possível concluir. Tente de novo.'
 }

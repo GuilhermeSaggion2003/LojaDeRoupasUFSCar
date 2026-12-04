@@ -17,7 +17,7 @@ export function MobileHeader({ nome, perfil }: MobileHeaderProps) {
       <BrandMark />
       <span
         className="flex size-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground"
-        aria-label={`${nome || 'Usuário'}, ${perfilLabel(perfil) || 'Perfil'}`}
+        aria-label={[nome || 'Usuário', perfilLabel(perfil)].filter(Boolean).join(', ')}
       >
         {inicial}
       </span>

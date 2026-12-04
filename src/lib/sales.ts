@@ -14,9 +14,9 @@ import { toCents, fromCents, formatPrice, type Product } from './products'
 export type TransactionType = 'venda' | 'troca' | 'devolucao'
 
 export const TRANSACTION_TYPES: { value: TransactionType; label: string; action: string }[] = [
-  { value: 'venda', label: 'Venda', action: 'Finalizar Venda' },
-  { value: 'troca', label: 'Troca', action: 'Finalizar Troca' },
-  { value: 'devolucao', label: 'Devolução', action: 'Finalizar Devolução' },
+  { value: 'venda', label: 'Venda', action: 'Finalizar venda' },
+  { value: 'troca', label: 'Troca', action: 'Finalizar troca' },
+  { value: 'devolucao', label: 'Devolução', action: 'Finalizar devolução' },
 ]
 
 /** Item que compõe o documento da venda gravado no Firestore. */
@@ -209,7 +209,7 @@ export function validateSale(sale: {
   if (sale.subtotal !== expectedSubtotal) {
     return {
       ok: false,
-      error: `Incoerência no subtotal: calculado ${expectedSubtotal}, recebido ${sale.subtotal}.`,
+      error: 'Os valores da venda não conferem. Revise o carrinho e tente de novo.',
     }
   }
 
@@ -225,7 +225,7 @@ export function validateSale(sale: {
   if (sale.total !== expectedTotal) {
     return {
       ok: false,
-      error: `Incoerência no total: calculado ${expectedTotal}, recebido ${sale.total}.`,
+      error: 'Os valores da venda não conferem. Revise o carrinho e tente de novo.',
     }
   }
 

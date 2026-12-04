@@ -1,44 +1,36 @@
 import { formatPrice, type Product } from '../../lib/products'
-import { ColorSwatch, ProductActions, StockIndicator, type RowActions } from './product-parts'
+import { ColorSwatch, ProductActions, SizeLabel, StockIndicator, type RowActions } from './product-parts'
 
+/** Catálogo no celular: uma lista num único painel, uma linha por produto. */
 export function ProductCards({ products, actions }: { products: Product[]; actions?: RowActions }) {
   return (
-    <ul className="flex flex-col gap-3 md:hidden">
+    <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-painel border border-border bg-card md:hidden">
       {products.map((product) => (
-        <li
-          key={product.id}
-          className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs"
-        >
+        <li key={product.id} className="flex flex-col gap-3 px-4 py-4">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1">
-              <span className="w-fit rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
-                {product.category}
-              </span>
-              <h2 className="font-semibold leading-snug text-foreground text-pretty">{product.name}</h2>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h2 className="leading-snug font-semibold text-pretty break-words text-foreground">
+                {product.name}
+              </h2>
+              <p className="text-sm text-muted-foreground">{product.category}</p>
             </div>
-            {actions && <ProductActions product={product} {...actions} className="-mt-1 -mr-2" />}
+            {actions && <ProductActions product={product} {...actions} className="-mt-2 -mr-2" />}
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-xs text-muted-foreground">Tamanho</dt>
-              <dd className="font-medium text-foreground">{product.size}</dd>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3 text-sm text-muted-foreground">
+              <SizeLabel size={product.size} />
+              <ColorSwatch color={product.color} />
             </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-xs text-muted-foreground">Cor</dt>
-              <dd className="font-medium text-foreground">
-                <ColorSwatch color={product.color} />
-              </dd>
-            </div>
-          </dl>
-
-          <div className="flex items-center justify-between border-t border-border pt-3">
-            <p className="text-lg font-bold tabular-nums text-primary">{formatPrice(product.price)}</p>
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-xs text-muted-foreground">Estoque</span>
-              <StockIndicator stock={product.stock} />
-            </div>
+            <p className="shrink-0 text-lg font-bold tabular-nums text-foreground">
+              {formatPrice(product.price)}
+            </p>
           </div>
+
+          <p className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Estoque</span>
+            <StockIndicator stock={product.stock} />
+          </p>
         </li>
       ))}
     </ul>

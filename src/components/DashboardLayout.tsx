@@ -11,7 +11,7 @@ export default function DashboardLayout() {
   const navigate = useNavigate()
   const [isCheckingAuth, setIsCheckingAuth] = useState(true)
   const [perfil, setPerfil] = useState<Perfil | null>(null)
-  const [nome, setNome] = useState<string>('Carregando...')
+  const [nome, setNome] = useState<string>('Carregando…')
 
   // 1. Descobrir quem é o utilizador e qual o seu cargo
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function DashboardLayout() {
   // Usuários não autenticados são redirecionados para a tela de login pelo listener acima.
 
   if (isCheckingAuth) {
-    return <div className="min-h-dvh bg-background flex items-center justify-center">Verificando permissões...</div>
+    return <div className="min-h-dvh bg-background flex items-center justify-center">Carregando…</div>
   }
 
   return (

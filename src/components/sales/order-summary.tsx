@@ -57,13 +57,12 @@ export function OrderSummary({ items, type, onTypeChange, onFinalize, submitting
     >
       <div className="flex items-center justify-between">
         <h2 id="summary-title" className="font-semibold text-card-foreground">
-          Resumo da Operação
+          Resumo
         </h2>
-        <span className="text-xs text-muted-foreground">Cálculo em centavos</span>
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium text-card-foreground">Tipo de transação</legend>
+        <legend className="mb-2 text-sm font-medium text-card-foreground">Tipo</legend>
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
           {TRANSACTION_TYPES.map((t) => (
             <label
@@ -163,7 +162,7 @@ export function OrderSummary({ items, type, onTypeChange, onFinalize, submitting
         {submitting ? (
           <>
             <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-            Processando...
+            Finalizando…
           </>
         ) : (
           <>

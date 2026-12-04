@@ -7,22 +7,22 @@ import {
   TableRow,
 } from '../ui/table'
 import { formatPrice, type Product } from '../../lib/products'
-import { ColorSwatch, ProductActions, StockIndicator, type RowActions } from './product-parts'
+import { ColorSwatch, ProductActions, SizeLabel, StockIndicator, type RowActions } from './product-parts'
 
+/** Catálogo no computador (md+). No celular, ver ProductCards. */
 export function ProductsTable({ products, actions }: { products: Product[]; actions?: RowActions }) {
   return (
-    <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-xs md:block">
+    <div className="hidden overflow-hidden rounded-painel border border-border bg-card md:block">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50 hover:bg-muted/50">
-            <TableHead className="h-11 pl-5">Nome</TableHead>
-            <TableHead>Tamanho</TableHead>
-            <TableHead>Cor</TableHead>
-            <TableHead className="text-right">Preço</TableHead>
-            <TableHead>Categoria</TableHead>
-            <TableHead>Estoque Atual</TableHead>
+          <TableRow className="bg-muted hover:bg-muted">
+            <TableHead className="h-11 pl-6 text-xs font-semibold text-muted-foreground">Produto</TableHead>
+            <TableHead className="text-xs font-semibold text-muted-foreground">Tamanho</TableHead>
+            <TableHead className="text-xs font-semibold text-muted-foreground">Cor</TableHead>
+            <TableHead className="text-right text-xs font-semibold text-muted-foreground">Preço</TableHead>
+            <TableHead className="text-xs font-semibold text-muted-foreground">Estoque</TableHead>
             {actions && (
-              <TableHead className="pr-5 text-right">
+              <TableHead className="pr-6">
                 <span className="sr-only">Ações</span>
               </TableHead>
             )}
@@ -30,23 +30,19 @@ export function ProductsTable({ products, actions }: { products: Product[]; acti
         </TableHeader>
         <TableBody>
           {products.map((product) => (
-            <TableRow key={product.id}>
-              <TableCell className="py-3 pl-5 font-semibold text-foreground">{product.name}</TableCell>
-              <TableCell>
-                <span className="inline-flex min-w-9 justify-center rounded-md border border-border px-2 py-0.5 text-xs font-semibold">
-                  {product.size}
-                </span>
+            <TableRow key={product.id} className="hover:bg-muted/60">
+              <TableCell className="max-w-72 py-3 pl-6">
+                <p className="truncate font-semibold text-foreground">{product.name}</p>
+                <p className="text-sm text-muted-foreground">{product.category}</p>
               </TableCell>
-              <TableCell className="text-muted-foreground">
+              <TableCell>
+                <SizeLabel size={product.size} />
+              </TableCell>
+              <TableCell className="max-w-44 text-muted-foreground">
                 <ColorSwatch color={product.color} />
               </TableCell>
-              <TableCell className="text-right font-semibold tabular-nums">
+              <TableCell className="text-right text-base font-semibold tabular-nums text-foreground">
                 {formatPrice(product.price)}
-              </TableCell>
-              <TableCell>
-                <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
-                  {product.category}
-                </span>
               </TableCell>
               <TableCell>
                 <StockIndicator stock={product.stock} />

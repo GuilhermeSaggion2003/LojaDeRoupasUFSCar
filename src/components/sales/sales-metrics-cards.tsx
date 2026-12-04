@@ -11,7 +11,7 @@ export function SalesMetricsCards({ metrics }: Props) {
       {/* Saldo Líquido */}
       <div className="flex flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs md:p-5">
         <div className="flex items-center justify-between text-muted-foreground">
-          <span className="text-xs font-semibold uppercase tracking-wider">Faturamento Líquido</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">Faturamento líquido</span>
           <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <DollarSign className="size-4" aria-hidden="true" />
           </div>
@@ -53,10 +53,10 @@ export function SalesMetricsCards({ metrics }: Props) {
         </div>
       </div>
 
-      {/* Ticket Médio */}
+      {/* Ticket médio */}
       <div className="flex flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs md:p-5">
         <div className="flex items-center justify-between text-muted-foreground">
-          <span className="text-xs font-semibold uppercase tracking-wider">Ticket Médio</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">Ticket médio</span>
           <div className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
             <TrendingUp className="size-4" aria-hidden="true" />
           </div>
@@ -66,7 +66,7 @@ export function SalesMetricsCards({ metrics }: Props) {
             {formatCents(metrics.ticketMedio)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Por venda finalizada
+            Por venda ou troca
           </p>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function SalesMetricsCards({ metrics }: Props) {
       {/* Peças e Descontos */}
       <div className="flex flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs md:p-5">
         <div className="flex items-center justify-between text-muted-foreground">
-          <span className="text-xs font-semibold uppercase tracking-wider">Descontos Concedidos</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">Descontos concedidos</span>
           <div className="flex size-8 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
             <Package className="size-4" aria-hidden="true" />
           </div>
@@ -84,7 +84,7 @@ export function SalesMetricsCards({ metrics }: Props) {
             {formatCents(metrics.totalDescontos)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Economia entregue aos clientes
+            Total de descontos no período
           </p>
         </div>
       </div>

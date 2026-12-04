@@ -13,6 +13,7 @@ import {
   formatCents,
   formatReceiptDate,
   parseSaleDate,
+  TRANSACTION_TYPES,
   type PeriodFilter,
   type Sale,
   type SaleReceiptData,
@@ -26,18 +27,23 @@ import { SaleReceiptDialog } from './sale-receipt-dialog'
 import { SalesMetricsCards } from './sales-metrics-cards'
 
 const PERIOD_OPTIONS: { value: PeriodFilter; label: string }[] = [
-  { value: 'all', label: 'Todo o Período' },
+  { value: 'all', label: 'Todo o período' },
   { value: 'today', label: 'Hoje' },
   { value: '7days', label: 'Últimos 7 dias' },
   { value: '30days', label: 'Últimos 30 dias' },
 ]
 
 const TYPE_OPTIONS: { value: TransactionTypeFilter; label: string }[] = [
-  { value: 'all', label: 'Todas as Operações' },
+  { value: 'all', label: 'Todas as operações' },
   { value: 'venda', label: 'Vendas' },
   { value: 'troca', label: 'Trocas' },
   { value: 'devolucao', label: 'Devoluções' },
 ]
+
+/** Rótulo com acento do tipo gravado (venda, troca, devolucao). */
+function tipoLabel(tipo: string) {
+  return TRANSACTION_TYPES.find((t) => t.value === tipo)?.label ?? tipo
+}
 
 export function SalesHistoryView() {
   const [sales, setSales] = useState<Sale[]>([])
@@ -87,7 +93,7 @@ export function SalesHistoryView() {
       total: sale.total,
       tipo: sale.tipo,
       data: parseSaleDate(sale.data),
-      operadorNome: sale.operadorNome || sale.usuarioId || 'Operador Caixa',
+      operadorNome: sale.operadorNome || 'Não informado',
     })
   }
 
@@ -108,6 +114,7 @@ export function SalesHistoryView() {
       <SaleReceiptDialog
         receipt={selectedReceipt}
         onClose={() => setSelectedReceipt(null)}
+        origin="history"
       />
 
       {/* Alerta de erro de permissão ou conexão */}
@@ -129,7 +136,7 @@ export function SalesHistoryView() {
             <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               type="text"
-              placeholder="Buscar por ID, operador ou produto..."
+              placeholder="Buscar por número, operador ou produto…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-10 w-full rounded-xl border border-input bg-background pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/20"
@@ -177,7 +184,7 @@ export function SalesHistoryView() {
       {loading ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center shadow-xs">
           <Loader2 className="size-8 animate-spin text-primary" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">Carregando histórico de vendas...</p>
+          <p className="text-sm text-muted-foreground">Carregando vendas…</p>
         </div>
       ) : filteredSales.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center shadow-xs">
@@ -213,7 +220,7 @@ export function SalesHistoryView() {
                     return (
                       <tr key={sale.id} className="hover:bg-muted/30 transition-colors">
                         <td className="px-5 py-4 font-mono font-medium text-foreground text-xs">
-                          #{sale.id ? sale.id.slice(0, 8).toUpperCase() : 'N/A'}
+                          #{sale.id ? sale.id.slice(0, 8).toUpperCase() : '—'}
                         </td>
                         <td className="px-5 py-4 text-xs text-muted-foreground whitespace-nowrap">
                           {dataFormatada}
@@ -221,15 +228,15 @@ export function SalesHistoryView() {
                         <td className="px-5 py-4">
                           <span
                             className={cn(
-                              'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize',
+                              'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
                               getBadgeClass(sale.tipo),
                             )}
                           >
-                            {sale.tipo}
+                            {tipoLabel(sale.tipo)}
                           </span>
                         </td>
                         <td className="px-5 py-4 text-xs font-medium text-foreground">
-                          {sale.operadorNome || sale.usuarioId?.slice(0, 8) || 'Caixa'}
+                          {sale.operadorNome || '—'}
                         </td>
                         <td className="px-5 py-4 text-xs text-muted-foreground">
                           {totalPecas} {totalPecas === 1 ? 'item' : 'itens'}
@@ -274,17 +281,17 @@ export function SalesHistoryView() {
                   <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
                     <div>
                       <span className="font-mono text-xs font-semibold text-foreground">
-                        #{sale.id ? sale.id.slice(0, 10).toUpperCase() : 'N/A'}
+                        #{sale.id ? sale.id.slice(0, 10).toUpperCase() : '—'}
                       </span>
                       <p className="text-xs text-muted-foreground mt-0.5">{dataFormatada}</p>
                     </div>
                     <span
                       className={cn(
-                        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold capitalize',
+                        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
                         getBadgeClass(sale.tipo),
                       )}
                     >
-                      {sale.tipo}
+                      {tipoLabel(sale.tipo)}
                     </span>
                   </div>
 
@@ -292,7 +299,7 @@ export function SalesHistoryView() {
                     <div>
                       <span className="text-muted-foreground">Operador:</span>
                       <p className="font-medium text-foreground truncate">
-                        {sale.operadorNome || sale.usuarioId?.slice(0, 8) || 'Caixa'}
+                        {sale.operadorNome || '—'}
                       </p>
                     </div>
                     <div>

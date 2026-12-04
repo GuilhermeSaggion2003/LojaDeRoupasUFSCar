@@ -108,7 +108,7 @@ export function PosView() {
 
       const units = data.saleItems.reduce((sum, i) => sum + i.quantidade, 0)
       const label = TRANSACTION_TYPES.find((t) => t.value === type)?.label ?? 'Venda'
-      const discountText = data.desconto > 0 ? ` (Desconto: ${formatCents(data.desconto)})` : ''
+      const discountText = data.desconto > 0 ? `, desconto de ${formatCents(data.desconto)}` : ''
 
       setReceipt({
         id: saleId,
@@ -123,7 +123,7 @@ export function PosView() {
 
       setNotice({
         tone: 'success',
-        text: `${label} registrada com sucesso! ID: ${saleId.slice(0, 8)} · ${units} ${units === 1 ? 'item' : 'itens'} · Total: ${formatCents(data.total)}${discountText}.`,
+        text: `${label} registrada. ${units} ${units === 1 ? 'item' : 'itens'}, total de ${formatCents(data.total)}${discountText}.`,
       })
       setCart([])
     } catch (err) {
@@ -147,17 +147,11 @@ export function PosView() {
       <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-            Frente de Caixa (PDV)
+            Frente de caixa
           </h1>
           <p className="text-sm text-muted-foreground">
             Busque pelo nome, cor ou tamanho para registrar vendas, trocas e devoluções.
           </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground shadow-xs">
-            Operador:
-            <span className="font-bold text-primary">{nome || perfil || 'Caixa'}</span>
-          </span>
         </div>
       </header>
 
@@ -171,7 +165,7 @@ export function PosView() {
       {productsLoading ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center shadow-xs">
           <Loader2 className="size-8 animate-spin text-primary" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">Carregando catálogo de produtos...</p>
+          <p className="text-sm text-muted-foreground">Carregando produtos…</p>
         </div>
       ) : (
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">

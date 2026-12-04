@@ -1,6 +1,10 @@
-import { useMemo, useState, type ReactNode } from 'react'
-import { AlertTriangle, DatabaseZap, Loader2, PackageSearch, Plus } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Loader2, Plus } from 'lucide-react'
 import { Button } from '../ui/button'
+import { EmptyState } from '../common/empty-state'
+import { LoadingState } from '../common/loading-state'
+import { Notice, type NoticeTone } from '../common/notice'
+import { PageHeader } from '../common/page-header'
 import { filterProducts, type Product, type ProductInput } from '../../lib/products'
 import {
   createProduct,
@@ -17,7 +21,11 @@ import { ProductCards } from './product-cards'
 import { DeleteProductDialog } from './delete-product-dialog'
 import { ProductFormDialog } from './product-form-dialog'
 
-type Notice = { tone: 'success' | 'error'; text: string }
+type NoticeState = { tone: Exclude<NoticeTone, 'info'>; text: string }
+
+function countLabel(n: number) {
+  return `${n} ${n === 1 ? 'produto' : 'produtos'}`
+}
 
 export function ProductsView() {
   const { isGerente } = useSession()
@@ -27,26 +35,32 @@ export function ProductsView() {
   // undefined = formulário fechado; null = novo produto; Product = edição
   const [editing, setEditing] = useState<Product | null | undefined>(undefined)
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null)
-  const [notice, setNotice] = useState<Notice | null>(null)
+  const [notice, setNotice] = useState<NoticeState | null>(null)
   const [seeding, setSeeding] = useState(false)
 
   const filtered = useMemo(
     () => filterProducts(products, query, category),
     [products, query, category],
   )
+  const isFiltering = query.trim() !== '' || category !== 'all'
 
   // Funcionário apenas consulta o catálogo (PGP, seção 2.1).
   const actions = isGerente
     ? { onEdit: (p: Product) => setEditing(p), onDelete: setPendingDelete }
     : undefined
 
+  function clearFilters() {
+    setQuery('')
+    setCategory('all')
+  }
+
   async function saveProduct(input: ProductInput) {
     if (editing) {
       await updateProduct(editing.id, input)
-      setNotice({ tone: 'success', text: `Produto "${input.name}" atualizado.` })
+      setNotice({ tone: 'success', text: `Produto “${input.name}” atualizado.` })
     } else {
       await createProduct(input)
-      setNotice({ tone: 'success', text: `Produto "${input.name}" cadastrado.` })
+      setNotice({ tone: 'success', text: `Produto “${input.name}” cadastrado.` })
     }
     setEditing(undefined)
   }
@@ -57,7 +71,7 @@ export function ProductsView() {
     setPendingDelete(null)
     try {
       await deleteProduct(product.id)
-      setNotice({ tone: 'success', text: `Produto "${product.name}" excluído.` })
+      setNotice({ tone: 'success', text: `Produto “${product.name}” excluído.` })
     } catch (err) {
       console.error('Erro ao excluir produto:', err)
       setNotice({ tone: 'error', text: describeFirestoreError(err) })
@@ -79,94 +93,90 @@ export function ProductsView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Produtos</h1>
-          <p className="text-sm text-muted-foreground">
-            {loading
-              ? 'Carregando catálogo...'
-              : `${products.length} ${products.length === 1 ? 'produto cadastrado' : 'produtos cadastrados'}`}
-          </p>
-        </div>
-        {isGerente && (
-          <Button
-            className="h-11 gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm shadow-primary/20"
-            onClick={() => {
-              setNotice(null)
-              setEditing(null)
-            }}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Novo Produto</span>
-          </Button>
-        )}
-      </header>
-
-      <ProductsToolbar
-        query={query}
-        onQueryChange={setQuery}
-        category={category}
-        onCategoryChange={setCategory}
+      <PageHeader
+        title="Produtos"
+        description={loading ? 'Carregando catálogo…' : `${countLabel(products.length)} no catálogo`}
+        action={
+          isGerente && (
+            <Button
+              size="lg"
+              onClick={() => {
+                setNotice(null)
+                setEditing(null)
+              }}
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Novo produto
+            </Button>
+          )
+        }
       />
 
-      <div aria-live="polite">
-        {notice && (
-          <p
-            className={
-              notice.tone === 'success'
-                ? 'rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-400'
-                : 'rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive'
-            }
-          >
-            {notice.text}
-          </p>
-        )}
-      </div>
+      {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          Carregando produtos...
-        </div>
+        <LoadingState label="Carregando produtos…" />
       ) : error ? (
         <EmptyState
-          icon={<AlertTriangle className="size-10 text-destructive" aria-hidden="true" />}
+          tone="error"
           title="Não foi possível carregar os produtos"
           description={error}
         />
       ) : products.length === 0 ? (
         <EmptyState
-          icon={<DatabaseZap className="size-10 text-muted-foreground" aria-hidden="true" />}
-          title="Nenhum produto cadastrado"
+          title="Nenhum produto no catálogo"
           description={
             isGerente
-              ? 'Cadastre o primeiro produto ou importe o catálogo de exemplo.'
-              : 'Aguarde o gerente cadastrar os produtos da loja.'
+              ? 'Cadastre o primeiro produto ou importe o catálogo de exemplo para começar.'
+              : 'Os produtos aparecem aqui assim que o gerente cadastrar o catálogo.'
           }
-        >
-          {isGerente && (
-            <Button
-              variant="outline"
-              className="h-10 gap-2 rounded-xl px-4"
-              disabled={seeding}
-              onClick={handleSeed}
-            >
-              {seeding && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-              Importar catálogo de exemplo
-            </Button>
-          )}
-        </EmptyState>
-      ) : filtered.length === 0 ? (
-        <EmptyState
-          icon={<PackageSearch className="size-10 text-muted-foreground" aria-hidden="true" />}
-          title="Nenhum produto encontrado"
-          description="Ajuste a busca ou o filtro de categoria."
+          action={
+            isGerente && (
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => setEditing(null)}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  Novo produto
+                </Button>
+                <Button variant="outline" disabled={seeding} onClick={handleSeed}>
+                  {seeding && (
+                    <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  )}
+                  {seeding ? 'Importando…' : 'Importar catálogo de exemplo'}
+                </Button>
+              </div>
+            )
+          }
         />
       ) : (
-        <>
-          <ProductsTable products={filtered} actions={actions} />
-          <ProductCards products={filtered} actions={actions} />
-        </>
+        <section aria-label="Catálogo" className="flex flex-col gap-4">
+          <ProductsToolbar
+            query={query}
+            onQueryChange={setQuery}
+            category={category}
+            onCategoryChange={setCategory}
+          />
+
+          <p aria-live="polite" className={isFiltering ? 'text-sm text-muted-foreground' : 'sr-only'}>
+            {isFiltering && `${countLabel(filtered.length)} de ${products.length}`}
+          </p>
+
+          {filtered.length === 0 ? (
+            <EmptyState
+              title="Nenhum produto encontrado"
+              description="Nenhum produto combina com a busca e a categoria escolhidas."
+              action={
+                <Button variant="outline" onClick={clearFilters}>
+                  Limpar filtros
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              <ProductsTable products={filtered} actions={actions} />
+              <ProductCards products={filtered} actions={actions} />
+            </>
+          )}
+        </section>
       )}
 
       {editing !== undefined && (
@@ -184,29 +194,6 @@ export function ProductsView() {
         onCancel={() => setPendingDelete(null)}
         onConfirm={confirmDelete}
       />
-    </div>
-  )
-}
-
-function EmptyState({
-  icon,
-  title,
-  description,
-  children,
-}: {
-  icon: ReactNode
-  title: string
-  description: string
-  children?: ReactNode
-}) {
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
-      {icon}
-      <div className="flex flex-col gap-1">
-        <p className="font-semibold text-foreground">{title}</p>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      {children}
     </div>
   )
 }

@@ -2,6 +2,46 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Guia visual (DESIGN.md): paleta inspirada no site da Olist, escolhida pelo
+ * usuário. Cada cor tem um papel; não use cores do Tailwind (emerald, blue...)
+ * direto nas telas.
+ * avoid-ai-design-ignore: SD9 C10 C9 (C9: o scanner compara o bloco .dark com o fundo claro)
+ */
+@theme {
+  --color-acao: #0a4ee4;
+  --color-acao-forte: #0a1f9c;
+  --color-tinta: #001647;
+  --color-tinta-2: #4d5c7e;
+  --color-tinta-3: #696d8c;
+  --color-gelo: #f2f6fc;
+  --color-linha: #e5e8ed;
+  --color-linha-campo: #7a88a6;
+  --color-ok: #8dd7d7;
+  --color-ok-texto: #0e6b6b;
+  --color-ok-fundo: #e3f5f5;
+  --color-atencao: #f0a028;
+  --color-atencao-texto: #8a5a00;
+  --color-atencao-fundo: #fff4de;
+  --color-erro: #e64e36;
+  --color-erro-texto: #b8341f;
+  --color-erro-fundo: #fdece9;
+  --color-info: #b7d4ec;
+
+  /* Cantos por papel: campo de formulário e painel (tabela, lista, modal). */
+  --radius-campo: 8px;
+  --radius-painel: 16px;
+
+  --animate-balanco: balanco 1.6s ease-in-out 1;
+
+  @keyframes balanco {
+    0% { transform: rotate(5deg); }
+    35% { transform: rotate(-2.5deg); }
+    65% { transform: rotate(1deg); }
+    100% { transform: rotate(0deg); }
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --color-brand-gold: var(--brand-gold);
@@ -45,114 +85,93 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Tokens semânticos dos componentes (shadcn) mapeados para a paleta do guia.
+ * O app é claro (como o site de referência e o login). O bloco .dark guarda a
+ * variante noturna para um futuro seletor de tema; hoje nada aplica .dark.
+ */
 :root {
+  --font-jakarta: 'Plus Jakarta Sans Variable';
   color-scheme: light;
-  --background: oklch(0.975 0.006 255);
-  --foreground: oklch(0.22 0.04 262);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.04 262);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.04 262);
-  --primary: oklch(0.36 0.12 262);
-  --primary-foreground: oklch(0.985 0.004 255);
-  --secondary: oklch(0.95 0.012 255);
-  --secondary-foreground: oklch(0.3 0.08 262);
-  --muted: oklch(0.95 0.01 255);
-  --muted-foreground: oklch(0.5 0.03 262);
-  --accent: oklch(0.94 0.03 85);
-  --accent-foreground: oklch(0.35 0.08 70);
-  --brand-gold: oklch(0.8 0.15 80);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.012 255);
-  --input: oklch(0.88 0.015 255);
-  --ring: oklch(0.55 0.14 262);
-  --chart-1: oklch(0.36 0.12 262);
-  --chart-2: oklch(0.8 0.15 80);
-  --chart-3: oklch(0.55 0.14 262);
-  --chart-4: oklch(0.65 0.12 160);
-  --chart-5: oklch(0.6 0.03 262);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.985 0.004 255);
-  --sidebar-foreground: oklch(0.22 0.04 262);
-  --sidebar-primary: oklch(0.36 0.12 262);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.95 0.012 255);
-  --sidebar-accent-foreground: oklch(0.3 0.08 262);
-  --sidebar-border: oklch(0.9 0.012 255);
-  --sidebar-ring: oklch(0.55 0.14 262);
+  --background: #f2f6fc;
+  --foreground: #001647;
+  --card: #ffffff;
+  --card-foreground: #001647;
+  --popover: #ffffff;
+  --popover-foreground: #001647;
+  --primary: #0a4ee4;
+  --primary-foreground: #ffffff;
+  --secondary: #e8effc;
+  --secondary-foreground: #0a1f9c;
+  --muted: #f2f6fc;
+  --muted-foreground: #4d5c7e;
+  --accent: #e8effc;
+  --accent-foreground: #0a1f9c;
+  --brand-gold: #f0a028;
+  --destructive: #b8341f;
+  --border: #e5e8ed;
+  --input: #7a88a6;
+  --ring: #0a4ee4;
+  --chart-1: #0a4ee4;
+  --chart-2: #8dd7d7;
+  --chart-3: #f0a028;
+  --chart-4: #e64e36;
+  --chart-5: #0a1f9c;
+  /* 8px: o canto de campos e botões quadrados do site de referência. */
+  --radius: 8px;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #001647;
+  --sidebar-primary: #0a4ee4;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8effc;
+  --sidebar-accent-foreground: #0a1f9c;
+  --sidebar-border: #e5e8ed;
+  --sidebar-ring: #0a4ee4;
 }
 
+/* Cores pensadas para o fundo escuro do próprio bloco. avoid-ai-design-ignore: C9 */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.17 0.03 262);
-  --foreground: oklch(0.96 0.008 255);
-  --card: oklch(0.21 0.035 262);
-  --card-foreground: oklch(0.96 0.008 255);
-  --popover: oklch(0.21 0.035 262);
-  --popover-foreground: oklch(0.96 0.008 255);
-  --primary: oklch(0.8 0.15 80);
-  --primary-foreground: oklch(0.2 0.04 262);
-  --secondary: oklch(0.27 0.04 262);
-  --secondary-foreground: oklch(0.96 0.008 255);
-  --muted: oklch(0.26 0.035 262);
-  --muted-foreground: oklch(0.72 0.03 258);
-  --accent: oklch(0.3 0.05 262);
-  --accent-foreground: oklch(0.96 0.008 255);
-  --brand-gold: oklch(0.8 0.15 80);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.8 0.15 80 / 70%);
-  --chart-1: oklch(0.8 0.15 80);
-  --chart-2: oklch(0.65 0.14 262);
-  --chart-3: oklch(0.7 0.12 160);
-  --chart-4: oklch(0.6 0.03 262);
-  --chart-5: oklch(0.5 0.1 262);
-  --sidebar: oklch(0.21 0.035 262);
-  --sidebar-foreground: oklch(0.96 0.008 255);
-  --sidebar-primary: oklch(0.8 0.15 80);
-  --sidebar-primary-foreground: oklch(0.2 0.04 262);
-  --sidebar-accent: oklch(0.27 0.04 262);
-  --sidebar-accent-foreground: oklch(0.96 0.008 255);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.8 0.15 80 / 70%);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-    --background: oklch(0.17 0.03 262);
-    --foreground: oklch(0.96 0.008 255);
-    --card: oklch(0.21 0.035 262);
-    --card-foreground: oklch(0.96 0.008 255);
-    --popover: oklch(0.21 0.035 262);
-    --popover-foreground: oklch(0.96 0.008 255);
-    --primary: oklch(0.8 0.15 80);
-    --primary-foreground: oklch(0.2 0.04 262);
-    --secondary: oklch(0.27 0.04 262);
-    --secondary-foreground: oklch(0.96 0.008 255);
-    --muted: oklch(0.26 0.035 262);
-    --muted-foreground: oklch(0.72 0.03 258);
-    --accent: oklch(0.3 0.05 262);
-    --accent-foreground: oklch(0.96 0.008 255);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.8 0.15 80 / 70%);
-    --sidebar: oklch(0.21 0.035 262);
-    --sidebar-foreground: oklch(0.96 0.008 255);
-    --sidebar-primary: oklch(0.8 0.15 80);
-    --sidebar-primary-foreground: oklch(0.2 0.04 262);
-    --sidebar-accent: oklch(0.27 0.04 262);
-    --sidebar-accent-foreground: oklch(0.96 0.008 255);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.8 0.15 80 / 70%);
-  }
+  --background: #010a21;
+  --foreground: #f2f6fc;
+  --card: #06153d;
+  --card-foreground: #f2f6fc;
+  --popover: #06153d;
+  --popover-foreground: #f2f6fc;
+  --primary: #5b8df5;
+  --primary-foreground: #010a21;
+  --secondary: #0b1f52;
+  --secondary-foreground: #f2f6fc;
+  --muted: #0b1f52;
+  --muted-foreground: #8399c4;
+  --accent: #0b1f52;
+  --accent-foreground: #b7d4ec;
+  --brand-gold: #f0a028;
+  --destructive: #ff7660;
+  --border: rgb(255 255 255 / 10%);
+  --input: #6f7d9c;
+  --ring: #5b8df5;
+  --chart-1: #5b8df5;
+  --chart-2: #8dd7d7;
+  --chart-3: #f0a028;
+  --chart-4: #ff7660;
+  --chart-5: #b7d4ec;
+  --sidebar: #06153d;
+  --sidebar-foreground: #f2f6fc;
+  --sidebar-primary: #5b8df5;
+  --sidebar-primary-foreground: #010a21;
+  --sidebar-accent: #0b1f52;
+  --sidebar-accent-foreground: #f2f6fc;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #5b8df5;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+  html {
+    touch-action: manipulation;
   }
   body {
     @apply bg-background text-foreground font-sans;

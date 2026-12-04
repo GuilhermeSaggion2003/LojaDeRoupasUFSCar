@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { CheckCircle2, Printer, RotateCcw, ShoppingBag } from 'lucide-react'
+import { Printer, RotateCcw, ShoppingBag } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -18,9 +18,11 @@ import {
 type Props = {
   receipt: SaleReceiptData | null
   onClose: () => void
+  /** De onde o comprovante foi aberto: no caixa o botão final inicia uma nova venda; no histórico, só fecha. */
+  origin?: 'pos' | 'history'
 }
 
-export function SaleReceiptDialog({ receipt, onClose }: Props) {
+export function SaleReceiptDialog({ receipt, onClose, origin = 'pos' }: Props) {
   const receiptRef = useRef<HTMLDivElement>(null)
 
   if (!receipt) return null
@@ -69,15 +71,8 @@ export function SaleReceiptDialog({ receipt, onClose }: Props) {
         {/* Cabeçalho do Modal na tela (não impresso) */}
         <div className="no-print border-b border-border bg-muted/40 px-6 py-4">
           <DialogHeader>
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />
-              <DialogTitle className="text-base font-semibold">
-                Transação Finalizada com Sucesso!
-              </DialogTitle>
-            </div>
-            <DialogDescription className="text-xs text-muted-foreground">
-              O estoque foi atualizado no banco de dados e o comprovante abaixo está disponível para entrega ou impressão.
-            </DialogDescription>
+            <DialogTitle>Comprovante</DialogTitle>
+            <DialogDescription>Imprima ou entregue ao cliente.</DialogDescription>
           </DialogHeader>
         </div>
 
@@ -107,7 +102,7 @@ export function SaleReceiptDialog({ receipt, onClose }: Props) {
             {/* Metadados da Venda */}
             <div className="flex flex-col gap-1 text-xs text-muted-foreground border-b border-dashed border-border pb-3">
               <div className="flex justify-between">
-                <span>Transação:</span>
+                <span>Nº:</span>
                 <span className="font-mono font-semibold text-foreground">
                   #{receipt.id.slice(0, 10).toUpperCase()}
                 </span>
@@ -117,7 +112,7 @@ export function SaleReceiptDialog({ receipt, onClose }: Props) {
                 <span className="text-foreground">{dataFormatada}</span>
               </div>
               <div className="flex justify-between">
-                <span>Operador de Caixa:</span>
+                <span>Operador:</span>
                 <span className="font-medium text-foreground">{receipt.operadorNome}</span>
               </div>
             </div>
@@ -167,13 +162,12 @@ export function SaleReceiptDialog({ receipt, onClose }: Props) {
               {receipt.tipo === 'troca' && receipt.itensDevolvidos && receipt.itensDevolvidos.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-dashed border-border">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                    Itens Retornados ao Estoque:
+                    Itens devolvidos
                   </p>
                   <div className="flex flex-col gap-1 mt-1">
                     {receipt.itensDevolvidos.map((dev, idx) => (
                       <div key={idx} className="flex justify-between text-[11px] text-muted-foreground">
                         <span>{dev.quantidade}x {dev.nome} ({dev.tamanho} - {dev.cor.nome})</span>
-                        <span className="text-emerald-600 font-medium">+ entrada</span>
                       </div>
                     ))}
                   </div>
@@ -194,7 +188,7 @@ export function SaleReceiptDialog({ receipt, onClose }: Props) {
                 </div>
               )}
               <div className="flex justify-between items-baseline pt-1 text-sm font-bold text-foreground">
-                <span>{receipt.tipo === 'devolucao' ? 'Total Devolvido' : 'Total Líquido'}</span>
+                <span>{receipt.tipo === 'devolucao' ? 'Total devolvido' : 'Total'}</span>
                 <span className="text-base tabular-nums text-primary">{formatCents(receipt.total)}</span>
               </div>
             </div>
@@ -216,7 +210,7 @@ export function SaleReceiptDialog({ receipt, onClose }: Props) {
             className="flex items-center gap-2 cursor-pointer"
           >
             <Printer className="size-4" aria-hidden="true" />
-            Imprimir Comprovante
+            Imprimir comprovante
           </Button>
 
           <Button
@@ -224,8 +218,8 @@ export function SaleReceiptDialog({ receipt, onClose }: Props) {
             onClick={onClose}
             className="flex items-center gap-2 cursor-pointer font-semibold"
           >
-            <RotateCcw className="size-4" aria-hidden="true" />
-            Nova Transação
+            {origin === 'pos' && <RotateCcw className="size-4" aria-hidden="true" />}
+            {origin === 'pos' ? 'Nova venda' : 'Fechar'}
           </Button>
         </div>
       </DialogContent>

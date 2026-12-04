@@ -8,35 +8,9 @@ import {
   TableRow,
 } from '../../components/ui/table'
 import { formatMovementDate, type StockMovement } from '../../lib/estoque'
+import { REMOVED_PRODUCT_LABEL } from '../../lib/relatorios'
 import type { Product } from '../../lib/products'
 import { MovementBadge, SignedQuantity } from './movement-badge'
-
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase()
-}
-
-function UserTag({ uid }: { uid: string }) {
-  const shortUid = uid.length > 8 ? uid.slice(0, 8) : uid
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span
-        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-secondary-foreground"
-        aria-hidden="true"
-      >
-        {initials(shortUid || 'OP')}
-      </span>
-      <span className="truncate text-xs font-medium text-muted-foreground" title={uid}>
-        {shortUid}
-      </span>
-    </span>
-  )
-}
 
 type Props = {
   movements: StockMovement[]
@@ -48,7 +22,7 @@ export function MovementHistory({ movements, productMap }: Props) {
     <section aria-labelledby="movement-history-title" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 id="movement-history-title" className="text-base font-semibold text-foreground">
-          Histórico em tempo real
+          Histórico de movimentações
         </h2>
         <span className="text-xs text-muted-foreground">
           {movements.length} {movements.length === 1 ? 'registro' : 'registros'}
@@ -70,15 +44,14 @@ export function MovementHistory({ movements, productMap }: Props) {
                   <TableHead className="h-11 pl-5">Produto</TableHead>
                   <TableHead>Data / Hora</TableHead>
                   <TableHead>Tipo</TableHead>
-                  <TableHead className="text-right">Quantidade</TableHead>
-                  <TableHead className="pr-5">Operador (UID)</TableHead>
+                  <TableHead className="pr-5 text-right">Quantidade</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {movements.map((m) => {
                   const product = productMap[m.produtoId]
                   const { date, time } = formatMovementDate(m.data)
-                  const productName = product?.name ?? `Produto (${m.produtoId})`
+                  const productName = product?.name ?? REMOVED_PRODUCT_LABEL
                   const productDetails = product
                     ? `Tam. ${product.size} · Cor ${product.color.name}`
                     : 'Detalhes indisponíveis'
@@ -100,11 +73,8 @@ export function MovementHistory({ movements, productMap }: Props) {
                       <TableCell>
                         <MovementBadge type={m.tipo} />
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="pr-5 text-right">
                         <SignedQuantity type={m.tipo} quantity={m.quantidade} />
-                      </TableCell>
-                      <TableCell className="pr-5 text-muted-foreground">
-                        <UserTag uid={m.usuarioId} />
                       </TableCell>
                     </TableRow>
                   )
@@ -118,7 +88,7 @@ export function MovementHistory({ movements, productMap }: Props) {
             {movements.map((m) => {
               const product = productMap[m.produtoId]
               const { date, time } = formatMovementDate(m.data)
-              const productName = product?.name ?? `Produto (${m.produtoId})`
+              const productName = product?.name ?? REMOVED_PRODUCT_LABEL
               const productDetails = product
                 ? `Tam. ${product.size} · Cor ${product.color.name}`
                 : ''
@@ -142,8 +112,7 @@ export function MovementHistory({ movements, productMap }: Props) {
                       <SignedQuantity type={m.tipo} quantity={m.quantidade} />
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-3 border-t border-border pt-3 text-sm text-muted-foreground">
-                    <UserTag uid={m.usuarioId} />
+                  <div className="flex items-center border-t border-border pt-3 text-sm text-muted-foreground">
                     <time className="shrink-0 text-xs">
                       {date} · {time}
                     </time>

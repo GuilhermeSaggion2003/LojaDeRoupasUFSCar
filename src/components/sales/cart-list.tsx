@@ -40,7 +40,7 @@ export function CartList({ items, maxFor, onQuantityChange, onRemove, onClear }:
           </span>
           <p className="font-medium text-card-foreground">Carrinho vazio</p>
           <p className="max-w-xs text-sm text-muted-foreground">
-            Use a busca acima para adicionar produtos à transação.
+            Use a busca acima para adicionar produtos à venda.
           </p>
         </div>
       ) : (

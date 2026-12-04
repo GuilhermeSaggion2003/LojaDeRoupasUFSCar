@@ -229,7 +229,7 @@ describe('Integração: movimentações de estoque (RF04)', () => {
 
     const erro = await registrarMovimentacao(id, 'saida', 5, GERENTE).catch((e: unknown) => e)
     expect(erro).toBeInstanceOf(MovementValidationError)
-    expect(describeEstoqueError(erro)).toContain('Saldo insuficiente')
+    expect(describeEstoqueError(erro)).toContain('Estoque insuficiente')
 
     expect(await estoqueDe(id)).toBe(2)
     expect(await lerMovimentacoes()).toHaveLength(1)
@@ -240,7 +240,7 @@ describe('Integração: movimentações de estoque (RF04)', () => {
 
     comoUsuario(FUNCIONARIO)
     const erro = await esperarPermissaoNegada(registrarMovimentacao(id, 'entrada', 1, FUNCIONARIO))
-    expect(describeEstoqueError(erro)).toBe('Você não tem permissão para registrar movimentações.')
+    expect(describeEstoqueError(erro)).toBe('Seu perfil não tem acesso a esta ação.')
     expect(await estoqueDe(id)).toBe(4)
   })
 

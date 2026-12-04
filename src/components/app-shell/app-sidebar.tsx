@@ -69,7 +69,7 @@ export function AppSidebar({ perfil, nome }: AppSidebarProps) {
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">{nome}</p>
             <p className="text-xs text-muted-foreground capitalize">
-              {perfilLabel(perfil) || 'Carregando...'}
+              {perfilLabel(perfil) || 'Carregando…'}
             </p>
           </div>
         </div>

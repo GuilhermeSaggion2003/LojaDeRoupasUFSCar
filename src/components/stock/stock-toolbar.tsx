@@ -24,7 +24,7 @@ export function StockToolbar({ category, onCategoryChange }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-medium text-foreground">Filtrar por Categoria:</span>
+        <span className="text-sm font-medium text-foreground">Categoria</span>
         {/* Desktop Select */}
         <div className="hidden sm:block">
           <Select
@@ -52,7 +52,7 @@ export function StockToolbar({ category, onCategoryChange }: Props) {
       {/* Mobile Horizontal Pill Buttons (deslizáveis) */}
       <div
         role="radiogroup"
-        aria-label="Filtrar por categoria no mobile"
+        aria-label="Filtrar por categoria"
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:hidden"
       >
         {CATEGORY_ITEMS.map((item) => {

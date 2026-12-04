@@ -121,9 +121,8 @@ export function MovementForm({ products, preSelectedProduct, onMovementSuccess }
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="movement-form-title" className="text-base font-semibold text-foreground">
-          Registrar Movimentação
+          Registrar movimentação
         </h2>
-        <span className="text-xs text-muted-foreground">Gravação atômica com validação de regras</span>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="mt-4 flex flex-col gap-4">
@@ -254,7 +253,7 @@ export function MovementForm({ products, preSelectedProduct, onMovementSuccess }
               {submitting ? (
                 <>
                   <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
-                  Gravando...
+                  Registrando…
                 </>
               ) : (
                 'Confirmar'

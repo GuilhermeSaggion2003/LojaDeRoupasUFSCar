@@ -149,7 +149,7 @@ export function ReportsView() {
       {loading ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-12 text-center shadow-xs">
           <Loader2 className="size-8 animate-spin text-primary" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">Carregando dados do relatório...</p>
+          <p className="text-sm text-muted-foreground">Carregando relatório…</p>
         </div>
       ) : error ? null : tab === 'vendas' ? (
         <SalesReportView report={salesReport} />

@@ -1,43 +1,32 @@
-import { BrandLogo } from './components/brand-logo';
-import { LoginForm } from './components/login-form';
+import { useEffect } from 'react'
+import { BrandTag } from './components/brand-logo'
+import { LoginForm } from './components/login-form'
 
 export default function LoginPage() {
+  useEffect(() => {
+    document.title = 'Entrar | LojaDeRoupasUFSCar'
+  }, [])
+
   return (
-    <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#0b111e] p-4 antialiased">
-      {/* Background Dot Grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(#1e293b_1.5px,transparent_1.5px)] [background-size:24px_24px] opacity-70"
-      />
+    // O login é sempre claro, como o resto do guia (DESIGN.md), mesmo com o app em modo escuro.
+    <main className="min-h-dvh bg-white text-tinta [color-scheme:light]">
+      <div className="mx-auto grid min-h-dvh w-full max-w-5xl grid-cols-1 content-start gap-8 px-6 pb-12 md:grid-cols-[14rem_minmax(0,24rem)] md:content-normal md:justify-center md:gap-24 md:px-10 md:pb-0">
+        <BrandTag className="ml-2 md:ml-0" />
 
-      {/* Ambient background glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -left-40 size-[32rem] rounded-full bg-blue-600/10 blur-[120px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-40 -right-40 size-[32rem] rounded-full bg-amber-500/10 blur-[120px]"
-      />
-
-      {/* Centered Login Card */}
-      <div className="relative z-10 flex w-full max-w-[430px] flex-col rounded-[28px] border border-slate-800/80 bg-[#111927] p-8 shadow-2xl shadow-black/80 sm:p-10">
-        <BrandLogo />
-
-        <div className="mt-6 mb-7 flex flex-col items-center text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Bem-vindo de volta
+        <section aria-labelledby="login-title" className="md:self-start md:pt-[18vh]">
+          <h1 id="login-title" className="text-[2rem] leading-tight font-bold tracking-[-0.02em]">
+            Entrar
           </h1>
-          <p className="mt-1.5 text-sm text-slate-400">
-            Acesse o sistema de gestão com suas credenciais.
+          <p className="mt-2 text-base text-pretty text-tinta-2">
+            Acesse o sistema de gestão com seu e-mail e senha.
           </p>
-        </div>
 
-        <LoginForm />
+          <LoginForm className="mt-8" />
 
-        <p className="mt-8 text-center text-xs text-slate-500">
-          Acesso restrito a gerentes e funcionários autorizados.
-        </p>
+          <p className="mt-8 text-sm text-tinta-3">
+            Acesso restrito a gerentes e funcionários autorizados.
+          </p>
+        </section>
       </div>
     </main>
   )

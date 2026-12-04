@@ -159,17 +159,17 @@ export function describeSalesError(error: unknown): string {
   if (error instanceof FirebaseError) {
     switch (error.code) {
       case 'permission-denied':
-        return 'Você não tem permissão para registrar vendas.'
+        return 'Seu perfil não tem acesso a esta ação.'
       case 'unavailable':
-        return 'Servidor indisponível. Verifique sua conexão com a internet.'
+        return 'Sem conexão. Verifique a internet e tente de novo.'
       case 'not-found':
         return 'Registro de venda ou produto não encontrado.'
       case 'aborted':
-        return 'A transação foi interrompida devido a concorrência. Tente novamente.'
+        return 'Os dados mudaram enquanto você salvava. Tente de novo.'
     }
   }
 
-  return 'Não foi possível concluir a transação de venda. Tente novamente.'
+  return 'Não foi possível concluir. Tente de novo.'
 }
 
 // ---------------------------------------------------------------------------

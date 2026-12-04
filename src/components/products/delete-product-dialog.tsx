@@ -22,19 +22,19 @@ export function DeleteProductDialog({ product, onCancel, onConfirm }: Props) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Excluir produto?</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogDescription className="text-base">
             {product ? (
               <>
-                O produto <strong className="text-foreground">{product.name}</strong> será removido
-                do catálogo. Esta ação não pode ser desfeita.
+                <strong className="font-semibold text-foreground">{product.name}</strong> (tamanho{' '}
+                {product.size}, {product.color.name}) sai do catálogo. Esta ação não pode ser desfeita.
               </>
             ) : null}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
-            Excluir
+          <AlertDialogCancel size="lg">Cancelar</AlertDialogCancel>
+          <AlertDialogAction size="lg" variant="destructive" onClick={onConfirm}>
+            Excluir produto
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

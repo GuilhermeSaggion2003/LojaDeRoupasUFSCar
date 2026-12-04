@@ -326,11 +326,11 @@ describe('helpers de vendas', () => {
 
 describe('describeSalesError', () => {
   it.each([
-    ['permission-denied', 'Você não tem permissão para registrar vendas.'],
-    ['unavailable', 'Servidor indisponível. Verifique sua conexão com a internet.'],
+    ['permission-denied', 'Seu perfil não tem acesso a esta ação.'],
+    ['unavailable', 'Sem conexão. Verifique a internet e tente de novo.'],
     ['not-found', 'Registro de venda ou produto não encontrado.'],
-    ['aborted', 'A transação foi interrompida devido a concorrência. Tente novamente.'],
-    ['unknown-code', 'Não foi possível concluir a transação de venda. Tente novamente.'],
+    ['aborted', 'Os dados mudaram enquanto você salvava. Tente de novo.'],
+    ['unknown-code', 'Não foi possível concluir. Tente de novo.'],
   ])('traduz erro "%s" para mensagem clara', (code, expected) => {
     const err = new FirebaseError(code, 'internal error')
     expect(describeSalesError(err)).toBe(expected)
@@ -338,7 +338,7 @@ describe('describeSalesError', () => {
 
   it('retorna mensagem genérica para erros não-Firebase', () => {
     expect(describeSalesError(new Error('Falha'))).toBe(
-      'Não foi possível concluir a transação de venda. Tente novamente.',
+      'Não foi possível concluir. Tente de novo.',
     )
   })
 

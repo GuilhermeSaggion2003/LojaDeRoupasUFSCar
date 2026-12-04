@@ -97,7 +97,7 @@ describe('validateMovement', () => {
       const res = validateMovement('prod-1', 'saida', 6, 5)
       expect(res).toEqual({
         ok: false,
-        error: 'Saldo insuficiente. Estoque atual: 5 unidade(s).',
+        error: 'Estoque insuficiente: 5 unidades.',
       })
     })
 
@@ -105,7 +105,7 @@ describe('validateMovement', () => {
       const res = validateMovement('prod-1', 'saida', 1, 0)
       expect(res).toEqual({
         ok: false,
-        error: 'Saldo insuficiente. Estoque atual: 0 unidade(s).',
+        error: 'Estoque insuficiente: 0 unidades.',
       })
     })
   })
@@ -380,31 +380,31 @@ describe('formatMovementDate', () => {
 
 describe('describeEstoqueError', () => {
   it.each([
-    ['permission-denied', 'Você não tem permissão para registrar movimentações.'],
-    ['unavailable', 'Sem conexão com o servidor. Verifique sua internet e tente novamente.'],
+    ['permission-denied', 'Seu perfil não tem acesso a esta ação.'],
+    ['unavailable', 'Sem conexão. Verifique a internet e tente de novo.'],
     ['not-found', 'Produto não encontrado. Pode ter sido excluído.'],
-    ['aborted', 'A operação foi cancelada por conflito. Tente novamente.'],
-    ['unknown-code', 'Não foi possível registrar a movimentação. Tente novamente.'],
+    ['aborted', 'Os dados mudaram enquanto você salvava. Tente de novo.'],
+    ['unknown-code', 'Não foi possível concluir. Tente de novo.'],
   ])('traduz FirebaseError "%s" para mensagem clara', (code, expected) => {
     const err = new FirebaseError(code, 'Firebase internal details')
     expect(describeEstoqueError(err)).toBe(expected)
   })
 
   it('repassa a mensagem de validação detectada na transação', () => {
-    expect(describeEstoqueError(new MovementValidationError('Saldo insuficiente. Estoque atual: 2 unidade(s).'))).toBe(
-      'Saldo insuficiente. Estoque atual: 2 unidade(s).',
+    expect(describeEstoqueError(new MovementValidationError('Estoque insuficiente: 2 unidades.'))).toBe(
+      'Estoque insuficiente: 2 unidades.',
     )
   })
 
   it('retorna mensagem genérica para erros desconhecidos ou genéricos', () => {
     expect(describeEstoqueError(new Error('Falha aleatória'))).toBe(
-      'Não foi possível registrar a movimentação. Tente novamente.',
+      'Não foi possível concluir. Tente de novo.',
     )
     expect(describeEstoqueError('string error')).toBe(
-      'Não foi possível registrar a movimentação. Tente novamente.',
+      'Não foi possível concluir. Tente de novo.',
     )
     expect(describeEstoqueError(null)).toBe(
-      'Não foi possível registrar a movimentação. Tente novamente.',
+      'Não foi possível concluir. Tente de novo.',
     )
   })
 })

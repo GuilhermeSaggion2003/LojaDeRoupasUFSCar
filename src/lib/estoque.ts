@@ -78,7 +78,7 @@ export function validateMovement(
   if (tipo === 'saida' && quantidade > estoqueAtual) {
     return {
       ok: false,
-      error: `Saldo insuficiente. Estoque atual: ${estoqueAtual} unidade(s).`,
+      error: `Estoque insuficiente: ${estoqueAtual} ${estoqueAtual === 1 ? 'unidade' : 'unidades'}.`,
     }
   }
 
